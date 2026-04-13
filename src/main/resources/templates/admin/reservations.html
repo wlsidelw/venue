@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 지점 예약 관리')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <section class="section-header">
+        <div>
+            <span class="eyebrow">Branch Reservations</span>
+            <h1 th:text="${management.branch.name + ' 예약 관리'}">지점 예약 관리</h1>
+        </div>
+        <a class="secondary-button" th:href="@{/admin/overview}">대시보드</a>
+    </section>
+
+    <section class="hero compact">
+        <div class="hero-panel wide">
+            <article class="stat-card">
+                <span>전체 예약</span>
+                <strong th:text="${management.totalCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>현재 조회</span>
+                <strong th:text="${management.filteredCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>확정 예약</span>
+                <strong th:text="${management.confirmedCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>취소 이력</span>
+                <strong th:text="${management.cancelledCount}">0</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="surface filter-surface">
+        <div class="filter-header">
+            <div>
+                <h2>예약 검색</h2>
+                <p class="subtle-text">예약 코드, 고객명, 이메일, 공간명으로 찾을 수 있습니다.</p>
+            </div>
+            <span class="tag" th:text="${'다가오는 확정 예약 ' + management.upcomingCount + '건'}">다가오는 확정 예약 0건</span>
+        </div>
+
+        <form class="filter-form-inline" method="get" th:action="@{/admin/reservations}">
+            <label class="field-inline">
+                <span>상태</span>
+                <select name="status">
+                    <option value="">전체 상태</option>
+                    <option
+                        th:each="statusOption : ${statuses}"
+                        th:value="${statusOption.name()}"
+                        th:text="${statusOption.name()}"
+                        th:selected="${management.statusFilter != null and statusOption == management.statusFilter}">
+                        CONFIRMED
+                    </option>
+                </select>
+            </label>
+            <label class="field-inline field-inline-wide">
+                <span>검색어</span>
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="예약 코드, 고객명, 이메일, 공간명"
+                    th:value="${management.keyword}">
+            </label>
+            <div class="filter-actions">
+                <button class="primary-button small" type="submit">조회</button>
+                <a class="secondary-button" th:href="@{/admin/reservations}">초기화</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="surface" th:if="${!management.rows.isEmpty()}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>예약</th>
+                    <th>고객</th>
+                    <th>공간</th>
+                    <th>이용 시간</th>
+                    <th>상태</th>
+                    <th>결제</th>
+                    <th>취소/환불</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${management.rows}">
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.code}">RSV-000000</strong>
+                            <span class="subtle-text"
+                                  th:text="${'신청 ' + #temporals.format(row.reservation.createdAt, 'yyyy-MM-dd HH:mm')}">
+                                신청 2026-04-11 12:00
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.customer.name}">고객명</strong>
+                            <span class="subtle-text" th:text="${row.reservation.customer.email}">customer@example.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.room.name}">공간명</strong>
+                            <span class="subtle-text" th:text="${'이용 ' + row.reservation.totalMinutes + '분'}">이용 60분</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${#temporals.format(row.reservation.startAt, 'yyyy-MM-dd HH:mm')}">2026-04-12 19:00</strong>
+                            <span class="subtle-text"
+                                  th:text="${#temporals.format(row.reservation.endAt, 'yyyy-MM-dd HH:mm')}">
+                                2026-04-12 20:00
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <span
+                            class="status-pill"
+                            th:classappend="${' ' + #strings.toLowerCase(row.reservation.status.name())}"
+                            th:text="${row.reservation.status}">
+                            CONFIRMED
+                        </span>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.finalAmount + '원'}">0원</strong>
+                            <span class="subtle-text" th:if="${row.payment != null}"
+                                  th:text="${row.payment.status + ' / ' + row.payment.paymentMethod}">
+                                PAID / CARD
+                            </span>
+                            <span class="subtle-text" th:if="${row.payment == null}">결제 정보 없음</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta" th:if="${row.reservation.cancelledAt != null}">
+                            <strong th:text="${#temporals.format(row.reservation.cancelledAt, 'yyyy-MM-dd HH:mm')}">
+                                2026-04-11 18:00
+                            </strong>
+                            <span class="subtle-text" th:text="${'취소 수수료 ' + row.reservation.cancelFeeAmount + '원'}">
+                                취소 수수료 0원
+                            </span>
+                            <span class="subtle-text" th:if="${row.payment != null}"
+                                  th:text="${'환불 ' + row.payment.refundedAmount + '원'}">
+                                환불 0원
+                            </span>
+                        </div>
+                        <span class="subtle-text" th:if="${row.reservation.cancelledAt == null}">취소 이력 없음</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="surface empty-state" th:if="${management.rows.isEmpty()}">
+        <h2>조건에 맞는 예약이 없습니다</h2>
+        <p>상태 필터나 검색어를 조정해서 다시 확인해보세요.</p>
+    </section>
+</main>
+</body>
+</html>

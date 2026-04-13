@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Venue Booking | 공간 상세')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <div class="flash success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="flash error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <section class="detail-grid">
+        <article class="surface">
+            <span class="tag" th:text="${room.branch.name}">지점명</span>
+            <h1 th:text="${room.name}">공간명</h1>
+            <p class="lead" th:text="${room.description}">설명</p>
+
+            <dl class="detail-list">
+                <div>
+                    <dt>주소</dt>
+                    <dd th:text="${room.branch.address}">주소</dd>
+                </div>
+                <div>
+                    <dt>운영시간</dt>
+                    <dd th:text="${room.branch.operatingStart + ' - ' + room.branch.operatingEnd}">09:00 - 22:00</dd>
+                </div>
+                <div>
+                    <dt>최소 이용시간</dt>
+                    <dd th:text="${room.minimumMinutes + '분'}">60분</dd>
+                </div>
+                <div>
+                    <dt>기본 요금</dt>
+                    <dd th:text="${room.basePrice + '원'}">0원</dd>
+                </div>
+                <div>
+                    <dt>추가 요금</dt>
+                    <dd th:text="${room.extraUnitMinutes + '분당 ' + room.extraUnitPrice + '원'}">10분당 0원</dd>
+                </div>
+                <div>
+                    <dt>정리 버퍼</dt>
+                    <dd th:text="${room.cleaningBufferMinutes + '분'}">10분</dd>
+                </div>
+            </dl>
+        </article>
+
+        <aside class="surface">
+            <h2>예상 요금</h2>
+            <dl class="pricing-box">
+                <div>
+                    <dt>요청 이용시간</dt>
+                    <dd th:text="${quote.requestedMinutes + '분'}">0분</dd>
+                </div>
+                <div>
+                    <dt>청구 기준 시간</dt>
+                    <dd th:text="${quote.billableMinutes + '분'}">0분</dd>
+                </div>
+                <div>
+                    <dt>기본 요금</dt>
+                    <dd th:text="${quote.baseCharge + '원'}">0원</dd>
+                </div>
+                <div>
+                    <dt>추가 요금</dt>
+                    <dd th:text="${quote.extraCharge + '원'}">0원</dd>
+                </div>
+                <div>
+                    <dt>할인</dt>
+                    <dd th:text="${quote.discountAmount + '원'}">0원</dd>
+                </div>
+                <div>
+                    <dt>적용 혜택</dt>
+                    <dd th:text="${quote.appliedDiscountLabel != null ? quote.appliedDiscountLabel : '없음'}">없음</dd>
+                </div>
+                <div class="total-row">
+                    <dt>예상 결제 금액</dt>
+                    <dd th:text="${quote.totalAmount + '원'}">0원</dd>
+                </div>
+            </dl>
+
+            <div class="discount-section">
+                <h3>장시간 할인</h3>
+                <ul class="bullet-list">
+                    <li th:each="rule : ${room.discountRules}"
+                        th:text="${rule.minimumMinutes + '분 이상: ' + rule.discountPercent + '% (' + rule.label + ')'}">
+                        할인 규칙
+                    </li>
+                </ul>
+            </div>
+        </aside>
+    </section>
+
+    <section class="surface">
+        <h2>예약하기</h2>
+        <p>로그인 고객은 시스템 체크 후 바로 예약과 결제가 완료됩니다.</p>
+
+        <form class="booking-form" sec:authorize="hasRole('CUSTOMER')" th:action="@{|/rooms/${room.id}/reserve|}" method="post">
+            <label>
+                <span>시작 일시</span>
+                <input type="datetime-local" name="startAt" th:value="${#temporals.format(suggestedStartAt, 'yyyy-MM-dd''T''HH:mm')}">
+            </label>
+            <label>
+                <span>이용 시간(분)</span>
+                <input type="number" name="durationMinutes" th:value="${room.minimumMinutes}" th:attr="min=${room.minimumMinutes}, step=10">
+            </label>
+            <button class="primary-button" type="submit">예약 및 결제</button>
+        </form>
+
+        <div class="surface muted" sec:authorize="isAnonymous()">
+            <p>예약은 로그인 후 가능합니다. 비로그인 사용자는 공간과 요금 규칙을 먼저 확인할 수 있습니다.</p>
+            <a class="secondary-button" th:href="@{/login}">로그인하러 가기</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
+

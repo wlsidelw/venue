@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://100.105.45.127:5432/venue_booking?sslmode=disable&connectTimeout=10&socketTimeout=30}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:change-me}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
+
+app:
+  seed-demo-data: ${APP_SEED_DEMO_DATA:true}

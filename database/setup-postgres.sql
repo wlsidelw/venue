@@ -1,0 +1,2 @@
+CREATE DATABASE venue_booking
+    WITH ENCODING = 'UTF8';

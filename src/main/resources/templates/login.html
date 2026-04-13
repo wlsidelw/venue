@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 로그인')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell narrow">
+    <section class="surface auth-surface">
+        <div>
+            <span class="eyebrow">Account Access</span>
+            <h1>기본 계정 로그인</h1>
+            <p>DB 초기 시드 계정으로 역할별 화면과 예약 흐름을 확인할 수 있습니다.</p>
+        </div>
+
+        <div class="flash error" th:if="${param.error}">
+            이메일 또는 비밀번호를 다시 확인해주세요.
+        </div>
+
+        <form class="auth-form" th:action="@{/login}" method="post">
+            <label>
+                <span>이메일</span>
+                <input type="text" name="username" placeholder="customer@example.com">
+            </label>
+            <label>
+                <span>비밀번호</span>
+                <input type="password" name="password" placeholder="password">
+            </label>
+            <button class="primary-button" type="submit">로그인</button>
+        </form>
+
+        <div class="credential-grid">
+            <div>
+                <strong>고객</strong>
+                <p>customer@example.com / password</p>
+            </div>
+            <div>
+                <strong>영업장 관리자</strong>
+                <p>branch.admin@example.com / password</p>
+            </div>
+            <div>
+                <strong>운영자</strong>
+                <p>operator@example.com / password</p>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

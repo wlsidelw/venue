@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/venue_booking}
+    username: ${DB_USERNAME:venue_app}
+    password: ${DB_PASSWORD:venue_app_password}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
+
+app:
+  seed-demo-data: ${APP_SEED_DEMO_DATA:true}

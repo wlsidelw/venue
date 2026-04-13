@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 영업장 관리자')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <section class="section-header">
+        <div>
+            <span class="eyebrow">Branch Admin</span>
+            <h1 th:text="${dashboard.branch.name + ' 운영 현황'}">운영 현황</h1>
+        </div>
+    </section>
+
+    <section class="section-grid">
+        <article class="surface">
+            <h2>지점 정보</h2>
+            <dl class="detail-list">
+                <div>
+                    <dt>주소</dt>
+                    <dd th:text="${dashboard.branch.address}">주소</dd>
+                </div>
+                <div>
+                    <dt>연락처</dt>
+                    <dd th:text="${dashboard.branch.phone}">전화번호</dd>
+                </div>
+                <div>
+                    <dt>예상 매출</dt>
+                    <dd th:text="${dashboard.expectedRevenue + '원'}">0원</dd>
+                </div>
+            </dl>
+        </article>
+
+        <article class="surface">
+            <h2>운영 중 공간</h2>
+            <ul class="bullet-list">
+                <li th:each="room : ${dashboard.rooms}"
+                    th:text="${room.name + ' · 정원 ' + room.capacity + '명 · 기본 ' + room.basePrice + '원'}">
+                    공간 정보
+                </li>
+            </ul>
+        </article>
+    </section>
+
+    <section class="surface">
+        <h2>다가오는 예약</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>예약 코드</th>
+                    <th>공간</th>
+                    <th>고객</th>
+                    <th>시작 시간</th>
+                    <th>결제 금액</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="reservation : ${dashboard.upcomingReservations}">
+                    <td th:text="${reservation.code}">RSV-000000</td>
+                    <td th:text="${reservation.room.name}">공간명</td>
+                    <td th:text="${reservation.customer.name}">고객명</td>
+                    <td th:text="${#temporals.format(reservation.startAt, 'yyyy-MM-dd HH:mm')}">시간</td>
+                    <td th:text="${reservation.finalAmount + '원'}">0원</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
+

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 내 예약')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <div class="flash success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="flash error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <section class="section-header">
+        <div>
+            <span class="eyebrow">My Reservations</span>
+            <h1>내 예약</h1>
+        </div>
+        <a class="secondary-button" th:href="@{/rooms}">새 예약 만들기</a>
+    </section>
+
+    <section class="reservation-list" th:if="${!reservationRows.isEmpty()}">
+        <article class="surface reservation-card" th:each="row : ${reservationRows}">
+            <div class="reservation-header">
+                <div>
+                    <span class="tag" th:text="${row.reservation.code}">RSV-000000</span>
+                    <h2 th:text="${row.reservation.room.name}">공간명</h2>
+                    <p th:text="${row.reservation.room.branch.name}">지점명</p>
+                </div>
+                <strong th:text="${row.reservation.status}">CONFIRMED</strong>
+            </div>
+
+            <dl class="detail-list compact">
+                <div>
+                    <dt>예약 시간</dt>
+                    <dd th:text="${#temporals.format(row.reservation.startAt, 'yyyy-MM-dd HH:mm') + ' - ' + #temporals.format(row.reservation.endAt, 'HH:mm')}">시간</dd>
+                </div>
+                <div>
+                    <dt>이용 시간</dt>
+                    <dd th:text="${row.reservation.totalMinutes + '분'}">0분</dd>
+                </div>
+                <div>
+                    <dt>결제 금액</dt>
+                    <dd th:text="${row.reservation.finalAmount + '원'}">0원</dd>
+                </div>
+                <div>
+                    <dt>무료 취소 마감</dt>
+                    <dd th:text="${#temporals.format(row.cancellationQuote.freeCancelDeadline, 'yyyy-MM-dd HH:mm')}">시간</dd>
+                </div>
+                <div>
+                    <dt>지금 취소 시 수수료</dt>
+                    <dd th:text="${row.cancellationQuote.feeAmount + '원'}">0원</dd>
+                </div>
+            </dl>
+
+            <form th:if="${row.cancellable}" th:action="@{|/reservations/${row.reservation.id}/cancel|}" method="post">
+                <button class="danger-button" type="submit">예약 취소</button>
+            </form>
+        </article>
+    </section>
+
+    <section class="surface empty-state" th:if="${reservationRows.isEmpty()}">
+        <h2>아직 예약이 없습니다</h2>
+        <p>공간 목록에서 원하는 방을 선택해 첫 예약을 만들어보세요.</p>
+        <a class="primary-button" th:href="@{/rooms}">공간 둘러보기</a>
+    </section>
+</main>
+</body>
+</html>

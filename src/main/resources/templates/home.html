@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 홈')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <section class="hero">
+        <div>
+            <span class="eyebrow">Venue Rental Platform</span>
+            <h1>고객 예약과 운영 관리가 함께 움직이는 장소 대여 웹앱</h1>
+            <p>
+                최소 이용 시간, 10분 단위 추가 요금, 장시간 할인, 취소 수수료 규칙까지
+                한 번에 다루는 초기 운영형 구조를 준비했습니다.
+            </p>
+            <div class="hero-actions">
+                <a class="primary-button" th:href="@{/rooms}">공간 보러 가기</a>
+                <a class="secondary-button" th:href="@{/login}">테스트 계정 로그인</a>
+            </div>
+        </div>
+        <div class="hero-panel">
+            <div class="stat-card">
+                <span>운영 지점</span>
+                <strong th:text="${snapshot.branchCount}">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>등록 공간</span>
+                <strong th:text="${snapshot.roomCount}">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>확정 예약</span>
+                <strong th:text="${snapshot.confirmedReservationCount}">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-grid">
+        <article class="surface">
+            <h2>사용자 흐름</h2>
+            <div class="info-list">
+                <div>
+                    <strong>비로그인 사용자</strong>
+                    <p>공간 조회와 요금 구조 확인</p>
+                </div>
+                <div>
+                    <strong>로그인 사용자</strong>
+                    <p>즉시 예약, 결제, 내 예약 조회 및 취소</p>
+                </div>
+                <div>
+                    <strong>영업장 관리자 / 운영자</strong>
+                    <p>지점별 운영 현황과 전체 예약 흐름 관리</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="surface">
+            <h2>핵심 규칙</h2>
+            <div class="info-list">
+                <div>
+                    <strong>즉시 확정형 예약</strong>
+                    <p>시스템 체크 통과 시 바로 예약 확정</p>
+                </div>
+                <div>
+                    <strong>요금 계산</strong>
+                    <p>기본 요금 + 10분 단위 추가 + 시간 구간별 할인</p>
+                </div>
+                <div>
+                    <strong>취소 정책</strong>
+                    <p>예약 1시간 전까지 무료, 이후 취소 수수료 부과</p>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="surface">
+        <div class="section-header">
+            <h2>추천 공간</h2>
+            <a th:href="@{/rooms}">전체 보기</a>
+        </div>
+        <div class="room-grid">
+            <article class="room-card" th:each="room : ${snapshot.featuredRooms}">
+                <span class="tag" th:text="${room.branch.name}">지점명</span>
+                <h3 th:text="${room.name}">공간명</h3>
+                <p th:text="${room.description}">설명</p>
+                <dl class="room-meta">
+                    <div>
+                        <dt>최소 이용</dt>
+                        <dd th:text="${room.minimumMinutes + '분'}">60분</dd>
+                    </div>
+                    <div>
+                        <dt>기본 요금</dt>
+                        <dd th:text="${room.basePrice + '원'}">0원</dd>
+                    </div>
+                    <div>
+                        <dt>정원</dt>
+                        <dd th:text="${room.capacity + '명'}">0명</dd>
+                    </div>
+                </dl>
+                <a class="text-link" th:href="@{|/rooms/${room.id}|}">상세 보기</a>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>
+

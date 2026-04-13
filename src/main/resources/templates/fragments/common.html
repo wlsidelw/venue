@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Venue Booking</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="topbar" class="topbar">
+    <div class="brand">
+        <a th:href="@{/}">Venue Booking</a>
+    </div>
+    <nav class="nav-links">
+        <a th:href="@{/rooms}">공간 둘러보기</a>
+        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/reservations/my}">내 예약</a>
+        <a sec:authorize="hasRole('BRANCH_ADMIN')" th:href="@{/admin/dashboard}">영업장 관리</a>
+        <a sec:authorize="hasRole('OPERATOR')" th:href="@{/ops/dashboard}">운영 대시보드</a>
+    </nav>
+    <div class="auth-links">
+        <span sec:authorize="isAuthenticated()" class="user-chip" sec:authentication="name"></span>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}">로그인</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button class="link-button" type="submit">로그아웃</button>
+        </form>
+    </div>
+</header>
+</body>
+</html>
+

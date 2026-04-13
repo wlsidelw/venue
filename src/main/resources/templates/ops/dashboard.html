@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 운영 대시보드')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <section class="hero compact">
+        <div>
+            <span class="eyebrow">Operations</span>
+            <h1>플랫폼 전체 운영 대시보드</h1>
+        </div>
+        <div class="hero-panel wide">
+            <div class="stat-card">
+                <span>지점 수</span>
+                <strong th:text="${dashboard.branchCount}">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>공간 수</span>
+                <strong th:text="${dashboard.roomCount}">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>고객 수</span>
+                <strong th:text="${dashboard.customerCount}">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>확정 매출</span>
+                <strong th:text="${dashboard.confirmedRevenue + '원'}">0원</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="surface">
+        <h2>최근 예약 흐름</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>예약 코드</th>
+                    <th>고객</th>
+                    <th>공간</th>
+                    <th>상태</th>
+                    <th>생성 시각</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="reservation : ${dashboard.recentReservations}">
+                    <td th:text="${reservation.code}">RSV-000000</td>
+                    <td th:text="${reservation.customer.name}">고객명</td>
+                    <td th:text="${reservation.room.name}">공간명</td>
+                    <td th:text="${reservation.status}">CONFIRMED</td>
+                    <td th:text="${#temporals.format(reservation.createdAt, 'yyyy-MM-dd HH:mm')}">시간</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

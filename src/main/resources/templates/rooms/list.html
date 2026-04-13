@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | 공간 목록')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <section class="section-header">
+        <div>
+            <span class="eyebrow">Room Catalog</span>
+            <h1>예약 가능한 공간</h1>
+        </div>
+    </section>
+
+    <section class="room-grid">
+        <article class="room-card" th:each="room : ${rooms}">
+            <span class="tag" th:text="${room.branch.name}">지점명</span>
+            <h2 th:text="${room.name}">공간명</h2>
+            <p th:text="${room.description}">설명</p>
+            <dl class="room-meta">
+                <div>
+                    <dt>정원</dt>
+                    <dd th:text="${room.capacity + '명'}">0명</dd>
+                </div>
+                <div>
+                    <dt>최소 이용</dt>
+                    <dd th:text="${room.minimumMinutes + '분'}">0분</dd>
+                </div>
+                <div>
+                    <dt>기본 요금</dt>
+                    <dd th:text="${room.basePrice + '원'}">0원</dd>
+                </div>
+            </dl>
+            <a class="primary-button small" th:href="@{|/rooms/${room.id}|}">예약 보기</a>
+        </article>
+    </section>
+</main>
+</body>
+</html>

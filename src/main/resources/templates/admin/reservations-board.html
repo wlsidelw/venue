@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Venue Booking | Branch Reservations')}"></head>
+<body>
+<div th:replace="~{fragments/common :: topbar}"></div>
+
+<main class="page-shell">
+    <!-- Summary cards give the admin the branch-level picture before scanning individual rows. -->
+    <section class="section-header">
+        <div>
+            <span class="eyebrow">Branch Reservations</span>
+            <h1 th:text="${management.branch.name + ' Reservations'}">Branch Reservations</h1>
+        </div>
+        <a class="secondary-button" th:href="@{/admin/overview}">Overview</a>
+    </section>
+
+    <section class="hero compact">
+        <div class="hero-panel wide">
+            <article class="stat-card">
+                <span>Total Reservations</span>
+                <strong th:text="${management.totalCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Filtered Results</span>
+                <strong th:text="${management.filteredCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Confirmed</span>
+                <strong th:text="${management.confirmedCount}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Cancelled</span>
+                <strong th:text="${management.cancelledCount}">0</strong>
+            </article>
+        </div>
+    </section>
+
+    <!-- Filters narrow the reservation list without leaving the management screen. -->
+    <section class="surface filter-surface">
+        <div class="filter-header">
+            <div>
+                <h2>Search Reservations</h2>
+                <p class="subtle-text">Search by reservation code, customer name, email, or room name.</p>
+            </div>
+            <span class="tag" th:text="${'Upcoming confirmed ' + management.upcomingCount}">Upcoming confirmed 0</span>
+        </div>
+
+        <form class="filter-form-inline" method="get" th:action="@{/admin/reservations}">
+            <label class="field-inline">
+                <span>Status</span>
+                <select name="status">
+                    <option value="">All statuses</option>
+                    <option
+                        th:each="statusOption : ${statuses}"
+                        th:value="${statusOption.name()}"
+                        th:text="${statusOption.name()}"
+                        th:selected="${management.statusFilter != null and statusOption == management.statusFilter}">
+                        CONFIRMED
+                    </option>
+                </select>
+            </label>
+            <label class="field-inline field-inline-wide">
+                <span>Keyword</span>
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Reservation code, customer, email, room"
+                    th:value="${management.keyword}">
+            </label>
+            <div class="filter-actions">
+                <button class="primary-button small" type="submit">Apply</button>
+                <a class="secondary-button" th:href="@{/admin/reservations}">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <!-- Each row combines reservation, customer, payment, and cancellation facts. -->
+    <section class="surface" th:if="${!management.rows.isEmpty()}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Reservation</th>
+                    <th>Customer</th>
+                    <th>Room</th>
+                    <th>Usage Time</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Cancellation</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${management.rows}">
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.code}">RSV-000000</strong>
+                            <span class="subtle-text"
+                                  th:text="${'Created ' + #temporals.format(row.reservation.createdAt, 'yyyy-MM-dd HH:mm')}">
+                                Created 2026-04-11 12:00
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.customer.name}">Customer Name</strong>
+                            <span class="subtle-text" th:text="${row.reservation.customer.email}">customer@example.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.room.name}">Room Name</strong>
+                            <span class="subtle-text" th:text="${'Duration ' + row.reservation.totalMinutes + ' min'}">Duration 60 min</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${#temporals.format(row.reservation.startAt, 'yyyy-MM-dd HH:mm')}">2026-04-12 19:00</strong>
+                            <span class="subtle-text"
+                                  th:text="${#temporals.format(row.reservation.endAt, 'yyyy-MM-dd HH:mm')}">
+                                2026-04-12 20:00
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <span
+                            class="status-pill"
+                            th:classappend="${' ' + #strings.toLowerCase(row.reservation.status.name())}"
+                            th:text="${row.reservation.status}">
+                            CONFIRMED
+                        </span>
+                    </td>
+                    <td>
+                        <div class="stacked-meta">
+                            <strong th:text="${row.reservation.finalAmount + ' KRW'}">0 KRW</strong>
+                            <span class="subtle-text" th:if="${row.payment != null}"
+                                  th:text="${row.payment.status + ' / ' + row.payment.paymentMethod}">
+                                PAID / CARD
+                            </span>
+                            <span class="subtle-text" th:if="${row.payment == null}">No payment record</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="stacked-meta" th:if="${row.reservation.cancelledAt != null}">
+                            <strong th:text="${#temporals.format(row.reservation.cancelledAt, 'yyyy-MM-dd HH:mm')}">
+                                2026-04-11 18:00
+                            </strong>
+                            <span class="subtle-text" th:text="${'Fee ' + row.reservation.cancelFeeAmount + ' KRW'}">
+                                Fee 0 KRW
+                            </span>
+                            <span class="subtle-text" th:if="${row.payment != null}"
+                                  th:text="${'Refunded ' + row.payment.refundedAmount + ' KRW'}">
+                                Refunded 0 KRW
+                            </span>
+                        </div>
+                        <span class="subtle-text" th:if="${row.reservation.cancelledAt == null}">No cancellation record</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="surface empty-state" th:if="${management.rows.isEmpty()}">
+        <h2>No reservations match this filter</h2>
+        <p>Try a different status or keyword.</p>
+    </section>
+</main>
+</body>
+</html>
