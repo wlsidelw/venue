@@ -1,0 +1,58 @@
+{
+  "source_image": "D:\\codex_workspace\\OCR\\sample.png",
+  "language": "eng",
+  "preprocessing": {
+    "mode": "threshold",
+    "applied": true
+  },
+  "tesseract": {
+    "psm": 6,
+    "oem": 3
+  },
+  "summary": {
+    "line_count": 5,
+    "word_count": 12,
+    "average_confidence": 94.19
+  },
+  "text": {
+    "raw": "Name: Kim Minsu\n\nPhone: 010-1234-5678\nEmail: minsu@example.com\nDate: 2026-04-16\n\nTotal: KRW 12,300",
+    "normalized": "Name: Kim Minsu\n\nPhone: 010-1234-5678\nEmail: minsu@example.com\nDate: 2026-04-16\n\nTotal: KRW 12,300",
+    "lines": [
+      "Name: Kim Minsu",
+      "Phone: 010-1234-5678",
+      "Email: minsu@example.com",
+      "Date: 2026-04-16",
+      "Total: KRW 12,300"
+    ]
+  },
+  "entities": {
+    "emails": [
+      "minsu@example.com"
+    ],
+    "phones": [
+      "010-1234-5678"
+    ],
+    "urls": [],
+    "dates": [
+      "2026-04-16"
+    ],
+    "amounts": [
+      "KRW 12,300"
+    ],
+    "business_numbers": []
+  },
+  "key_value_pairs": {
+    "Name": "Kim Minsu",
+    "Phone": "010-1234-5678",
+    "Email": "minsu@example.com",
+    "Date": "2026-04-16",
+    "Total": "KRW 12,300"
+  },
+  "normalized_fields": {
+    "name": "Kim Minsu",
+    "phone": "010-1234-5678",
+    "email": "minsu@example.com",
+    "date": "2026-04-16",
+    "amount": "KRW 12,300"
+  }
+}
